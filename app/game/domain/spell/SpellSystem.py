@@ -472,11 +472,17 @@ class SpellSystem:
             result["used"] = True
             result["buff_percent"] = buff_percent
         elif buff_type == "health" and buff_percent > 0:
-            max_health_increase = float(self_attributes.get("max_health", 0.0)) * buff_percent
-            self_attributes["max_health"] += max_health_increase
-            self_attributes["health"] += max_health_increase
+            health_multiplier = 1.0 + buff_percent
+            max_health = float(self_attributes.get("max_health", 0.0))
+            current_health = float(self_attributes.get("health", 0.0))
+            self_attributes["max_health"] = round(max_health * health_multiplier, 2)
+            self_attributes["health"] = round(
+                min(float(self_attributes["max_health"]), current_health * health_multiplier),
+                2,
+            )
             result["used"] = True
             result["buff_percent"] = buff_percent
+            result["health_multiplier"] = round(health_multiplier, 4)
             result["self_health_after"] = round(float(self_attributes.get("health", 0.0)), 2)
             result["self_max_health_after"] = round(float(self_attributes.get("max_health", 0.0)), 2)
         elif buff_type == "speed" and buff_value > 0:

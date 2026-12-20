@@ -5,6 +5,17 @@ from unit_test.support.DbSupport import (
 )
 
 
+def _find_opening_health_effect(simulate_result):
+    for event in simulate_result["battle_timeline"]:
+        info = event.get("info", {})
+        if info.get("spell_id") != "basic_health":
+            continue
+        for effect in info.get("effects", []):
+            if effect.get("effect_type") == "undispellable_buff" and effect.get("buff_type") == "health":
+                return effect
+    return None
+
+
 def test_spell_endpoints_and_battle_lock(reset_client_state):
     preset = reset_client_state.apply_preset("spell_ready")
     assert preset["success"] is True
@@ -163,9 +174,33 @@ def test_lianli_finish_keeps_runtime_heal_delta(reset_client_state):
     finish = reset_client_state.lianli_finish(1.0, 9999)
     assert finish["success"] is True
 
-    simulated_delta = round(float(simulate["player_health_after"]) - float(simulate["player_health_before"]), 2)
+    opening_effect = _find_opening_health_effect(simulate)
+    health_multiplier = round(1.0 + float(opening_effect["buff_percent"]), 4) if opening_effect else 1.0
+    normalized_simulated_health_after = round(float(simulate["player_health_after"]) / health_multiplier, 2)
+    simulated_delta = round(normalized_simulated_health_after - float(simulate["player_health_before"]), 2)
     expected_health = round(max(0.0, realtime_health_after_heal + simulated_delta), 2)
     assert float(finish["player_health_after"]) == expected_health
+
+
+def test_lianli_opening_health_buff_scales_current_health_and_settles_back(reset_client_state):
+    reset_client_state.apply_preset("lianli_ready")
+    reset_client_state.set_player_state(health=90.0)
+
+    simulate = reset_client_state.lianli_simulate("area_1")
+    assert simulate["success"] is True
+
+    opening_effect = _find_opening_health_effect(simulate)
+    assert opening_effect is not None
+    health_multiplier = round(1.0 + float(opening_effect["buff_percent"]), 4)
+    assert health_multiplier == 1.15
+    assert float(opening_effect["self_health_after"]) == 103.5
+
+    set_battle_elapsed_seconds(reset_client_state.account_id, float(simulate["total_time"]) + 1.0)
+    finish = reset_client_state.lianli_finish(1.0, 9999)
+    assert finish["success"] is True
+
+    expected_real_health = round(max(0.0, float(simulate["player_health_after"]) / health_multiplier), 2)
+    assert float(finish["player_health_after"]) == expected_real_health
 
 
 def test_lianli_finish_skips_health_delta_when_realm_changed(reset_client_state):

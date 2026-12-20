@@ -283,6 +283,24 @@ class TestApiClient:
         }
         return self._post("/game/mail/delete", payload)
 
+    def gacha_pool(self, pool_id: str = "cloud_fate") -> Dict[str, Any]:
+        return self._get("/game/gacha/pool", {"pool_id": pool_id})
+
+    def gacha_draw(
+        self,
+        draw_type: str,
+        pool_id: str = "cloud_fate",
+        operation_id: str | None = None,
+    ) -> Dict[str, Any]:
+        payload = {
+            "pool_id": pool_id,
+            "draw_type": draw_type,
+            **self._request_params(),
+        }
+        if operation_id:
+            payload["operation_id"] = operation_id
+        return self._post("/game/gacha/draw", payload)
+
     def spell_equip(self, spell_id: str) -> Dict[str, Any]:
         payload = {"spell_id": spell_id, **self._request_params()}
         return self._post("/game/spell/equip", payload)

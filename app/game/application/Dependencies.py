@@ -10,7 +10,7 @@ from fastapi import Depends, HTTPException, status, Request
 from fastapi.security import HTTPAuthorizationCredentials
 from app.core.security.Security import get_current_user, decode_token, security
 from app.core.db.Models import PlayerData, Account
-from app.game.domain import PlayerSystem, SpellSystem, InventorySystem, AlchemySystem, LianliSystem, HerbGatherSystem, AccountSystem, TaskSystem
+from app.game.domain import PlayerSystem, SpellSystem, InventorySystem, AlchemySystem, LianliSystem, HerbGatherSystem, AccountSystem, TaskSystem, GachaSystem
 from app.core.logging.Logger import logger
 from app.game.application.DailyReset import run_daily_reset_if_needed
 from app.core.locks.WriteLock import begin_write_lock_by_account_id
@@ -31,6 +31,7 @@ class GameContext:
     herb_system: HerbGatherSystem
     task_system: TaskSystem
     account_system: AccountSystem
+    gacha_system: GachaSystem
     
     def save(self):
         """保存所有系统数据到db_data"""
@@ -42,6 +43,7 @@ class GameContext:
         self.db_data["herb_system"] = self.herb_system.to_dict()
         self.db_data["task_system"] = self.task_system.to_dict()
         self.db_data["account_info"] = self.account_system.to_dict()
+        self.db_data["gacha_system"] = self.gacha_system.to_dict()
         self.player_data.data = copy.deepcopy(self.db_data)
 
 
@@ -55,6 +57,7 @@ def build_game_context(account: Account, player_data: PlayerData) -> GameContext
     herb_system = HerbGatherSystem.from_dict(db_data.get("herb_system", {}))
     task_system = TaskSystem.from_dict(db_data.get("task_system", {}))
     account_system = AccountSystem.from_dict(db_data.get("account_info", {}))
+    gacha_system = GachaSystem.from_dict(db_data.get("gacha_system", {}))
 
     player_data_dict = db_data.get("player", {})
     player = PlayerSystem(
@@ -79,7 +82,8 @@ def build_game_context(account: Account, player_data: PlayerData) -> GameContext
         lianli_system=lianli_system,
         herb_system=herb_system,
         task_system=task_system,
-        account_system=account_system
+        account_system=account_system,
+        gacha_system=gacha_system
     )
 
 

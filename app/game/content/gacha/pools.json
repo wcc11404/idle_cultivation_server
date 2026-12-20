@@ -1,0 +1,265 @@
+{
+  "pools": {
+    "cloud_fate": {
+      "pool_id": "cloud_fate",
+      "name": "云稷机缘",
+      "description": "消耗仙晶向天机阁祈愿，术法残卷、丹药与通用材料皆有可能现世。",
+      "is_open": true,
+      "cost": {
+        "single": {
+          "immortal_crystal": 3
+        },
+        "multi": {
+          "immortal_crystal": 30
+        }
+      },
+      "draw_counts": {
+        "single": 1,
+        "multi": 12
+      },
+      "pity": {
+        "threshold": 60,
+        "target_rarity": "tian"
+      },
+      "rarity_rates": {
+        "fan": 45,
+        "huang": 32,
+        "xuan": 16,
+        "di": 5,
+        "tian": 2
+      },
+      "rewards": [
+        {
+          "item_id": "spell_basic_breathing",
+          "count": 1,
+          "rarity": "fan",
+          "weight": 1
+        },
+        {
+          "item_id": "spell_basic_boxing_techniques",
+          "count": 1,
+          "rarity": "fan",
+          "weight": 1
+        },
+        {
+          "item_id": "spell_basic_defense",
+          "count": 1,
+          "rarity": "fan",
+          "weight": 1
+        },
+        {
+          "item_id": "spell_basic_steps",
+          "count": 1,
+          "rarity": "fan",
+          "weight": 1
+        },
+        {
+          "item_id": "spell_basic_health",
+          "count": 1,
+          "rarity": "fan",
+          "weight": 1
+        },
+        {
+          "item_id": "spell_alchemy",
+          "count": 1,
+          "rarity": "fan",
+          "weight": 1
+        },
+        {
+          "item_id": "spell_herb_gathering",
+          "count": 1,
+          "rarity": "fan",
+          "weight": 1
+        },
+        {
+          "item_id": "spirit_pill",
+          "count": 1,
+          "rarity": "fan",
+          "weight": 1
+        },
+        {
+          "item_id": "spell_mixed_origin_art",
+          "count": 1,
+          "rarity": "huang",
+          "weight": 1
+        },
+        {
+          "item_id": "spell_pure_heart_art",
+          "count": 1,
+          "rarity": "xuan",
+          "weight": 1
+        },
+        {
+          "item_id": "spell_gold_split_finger",
+          "count": 1,
+          "rarity": "xuan",
+          "weight": 1
+        },
+        {
+          "item_id": "spell_stone_break_fist",
+          "count": 1,
+          "rarity": "huang",
+          "weight": 1
+        },
+        {
+          "item_id": "spell_fireball",
+          "count": 1,
+          "rarity": "huang",
+          "weight": 1
+        },
+        {
+          "item_id": "spell_falling_rock",
+          "count": 1,
+          "rarity": "huang",
+          "weight": 1
+        },
+        {
+          "item_id": "spell_flowing_shadow_step",
+          "count": 1,
+          "rarity": "tian",
+          "weight": 1
+        },
+        {
+          "item_id": "spell_earth_bearing_heaven",
+          "count": 1,
+          "rarity": "tian",
+          "weight": 1
+        },
+        {
+          "item_id": "foundation_pill",
+          "count": 1,
+          "rarity": "huang",
+          "weight": 1
+        },
+        {
+          "item_id": "spell_dao_mystic_heart",
+          "count": 1,
+          "rarity": "di",
+          "weight": 1
+        },
+        {
+          "item_id": "spell_wither_glory_art",
+          "count": 1,
+          "rarity": "xuan",
+          "weight": 1
+        },
+        {
+          "item_id": "spell_reverse_wave_break",
+          "count": 1,
+          "rarity": "xuan",
+          "weight": 1
+        },
+        {
+          "item_id": "spell_golden_pupil_art",
+          "count": 1,
+          "rarity": "huang",
+          "weight": 1
+        },
+        {
+          "item_id": "spell_thousand_lock_chapter",
+          "count": 1,
+          "rarity": "tian",
+          "weight": 1
+        },
+        {
+          "item_id": "spell_swimming_fish_step",
+          "count": 1,
+          "rarity": "huang",
+          "weight": 1
+        },
+        {
+          "item_id": "blank_jade_slip",
+          "count": 1,
+          "rarity": "xuan",
+          "weight": 1
+        },
+        {
+          "item_id": "spell_bind_art",
+          "count": 1,
+          "rarity": "huang",
+          "weight": 1
+        },
+        {
+          "item_id": "spell_moist_body_art",
+          "count": 1,
+          "rarity": "huang",
+          "weight": 1
+        },
+        {
+          "item_id": "spell_black_tortoise_art",
+          "count": 1,
+          "rarity": "huang",
+          "weight": 1
+        },
+        {
+          "item_id": "spell_nine_sun_script",
+          "count": 1,
+          "rarity": "tian",
+          "weight": 1
+        },
+        {
+          "item_id": "spell_hongmeng_sword_art",
+          "count": 1,
+          "rarity": "tian",
+          "weight": 1
+        },
+        {
+          "item_id": "spell_life_death_law",
+          "count": 1,
+          "rarity": "tian",
+          "weight": 1
+        },
+        {
+          "item_id": "spell_heaven_river_reverse",
+          "count": 1,
+          "rarity": "tian",
+          "weight": 1
+        },
+        {
+          "item_id": "spell_sharp_gold_break_delusion",
+          "count": 1,
+          "rarity": "tian",
+          "weight": 1
+        },
+        {
+          "item_id": "spell_flame_brahma_art",
+          "count": 1,
+          "rarity": "tian",
+          "weight": 1
+        },
+        {
+          "item_id": "spell_ignite_burst_art",
+          "count": 1,
+          "rarity": "huang",
+          "weight": 1
+        },
+        {
+          "item_id": "spell_cover_rain_palm",
+          "count": 1,
+          "rarity": "huang",
+          "weight": 1
+        }
+      ],
+      "first_draw_special_pool": [
+        {
+          "item_id": "spell_hongmeng_sword_art",
+          "count": 1,
+          "rarity": "tian",
+          "weight": 1
+        },
+        {
+          "item_id": "spell_life_death_law",
+          "count": 1,
+          "rarity": "tian",
+          "weight": 1
+        },
+        {
+          "item_id": "spell_heaven_river_reverse",
+          "count": 1,
+          "rarity": "tian",
+          "weight": 1
+        }
+      ]
+    }
+  }
+}

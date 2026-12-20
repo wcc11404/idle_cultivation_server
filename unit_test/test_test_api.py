@@ -12,6 +12,8 @@ def _inventory_counts(state_summary: dict) -> dict[str, int]:
 def test_reset_account_restores_initial_inventory(reset_client_state):
     open_pack = reset_client_state.inventory_use("test_pack")
     assert open_pack["success"] is True
+    opened_counts = _inventory_counts({"inventory": reset_client_state.inventory_list().get("inventory", {})})
+    assert opened_counts.get("immortal_crystal", 0) == 9999
 
     reset_result = reset_client_state.reset_account()
     assert reset_result["success"] is True

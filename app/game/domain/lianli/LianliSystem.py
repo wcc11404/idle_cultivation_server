@@ -334,7 +334,8 @@ class LianliSystem:
             "player_realm_level_before": int(player_data.realm_level),
             "enemy_health_after": battle_result["enemy_health_after"],
             "victory": battle_result["victory"],
-            "loot": loot
+            "loot": loot,
+            "player_health_buff_multiplier": battle_result.get("player_health_buff_multiplier", 1.0),
         }
         
         return self._build_simulation_result(
@@ -403,8 +404,9 @@ class LianliSystem:
         current_time = 0.0
         
         # 触发开局术法
+        opening_health_multiplier = 1.0
         if spell_system:
-            battle_timeline = self._opening_action(
+            battle_timeline, opening_health_multiplier = self._opening_action(
                 spell_system, player_attributes, battle_timeline
             )
         # 计算动态属性
@@ -469,11 +471,12 @@ class LianliSystem:
             "battle_timeline": battle_timeline,
             "total_time": round(current_time, 2),
             "player_health_after": player_attributes["health"],
-            "enemy_health_after": enemy_attributes["health"]
+            "enemy_health_after": enemy_attributes["health"],
+            "player_health_buff_multiplier": round(opening_health_multiplier, 4),
         }
     
     def _opening_action(self, spell_system: 'SpellSystem', 
-                              player_attributes: dict, battle_timeline: List) -> List[Dict[str, Any]]:
+                              player_attributes: dict, battle_timeline: List) -> tuple[List[Dict[str, Any]], float]:
         """
         触发战斗开始时的被动术法
         
@@ -487,20 +490,29 @@ class LianliSystem:
             战斗时间线事件列表
         """
         if not spell_system:
-            return battle_timeline
+            return battle_timeline, 1.0
         
         opening_spells = spell_system.trigger_opening_spell()
+        health_multiplier = 1.0
         
         for spell in opening_spells:
             spell_use_result = spell_system.use_spell(spell["spell_id"], player_attributes)
+            log = spell_use_result["log"]
+            for effect in log.get("effects", []):
+                if (
+                    effect.get("effect_type") == "undispellable_buff"
+                    and effect.get("buff_type") == "health"
+                    and effect.get("used", False)
+                ):
+                    health_multiplier *= float(effect.get("health_multiplier", 1.0))
             
             battle_timeline.append({
                 "time": 0.0,
                 "type": "player_action",
-                "info": spell_use_result["log"]
+                "info": log
             })
         
-        return battle_timeline
+        return battle_timeline, round(health_multiplier, 4)
     
     def _player_action(self, current_time: float, player_atb: float, 
                        player_attributes: dict, enemy_attributes: dict,
@@ -684,8 +696,9 @@ class LianliSystem:
                 exp_gained=0
             )
         
-        # 计算玩家气血、术法变化
-        player_health_after = battle_data["player_health_before"]
+        # 计算玩家气血、术法变化。开局气血上限 buff 只存在于战斗态，结算回真实气血时需要按倍率还原。
+        health_buff_multiplier = max(float(battle_data.get("player_health_buff_multiplier", 1.0)), 0.0001)
+        player_health_after = round(float(battle_data["player_health_before"]) * health_buff_multiplier, 2)
         spells_used = []
         
         for i in range(min(index + 1, total_index)):
@@ -723,11 +736,19 @@ class LianliSystem:
         if not realm_changed_during_battle:
             # 方案A：完整结算时信 simulate 真值；部分结算时按已播放索引重算增量。
             if is_full_settlement:
+                normalized_player_health_after = round(
+                    max(0.0, float(battle_data["player_health_after"]) / health_buff_multiplier),
+                    2,
+                )
                 simulated_health_delta = round(
-                    battle_data["player_health_after"] - battle_data["player_health_before"], 2
+                    normalized_player_health_after - battle_data["player_health_before"], 2
                 )
             else:
-                simulated_health_delta = round(player_health_after - battle_data["player_health_before"], 2)
+                normalized_player_health_after = round(
+                    max(0.0, player_health_after / health_buff_multiplier),
+                    2,
+                )
+                simulated_health_delta = round(normalized_player_health_after - battle_data["player_health_before"], 2)
 
             final_player_health = round(max(0.0, player_data.health + simulated_health_delta), 2)
             player_data.set_health(final_player_health)
